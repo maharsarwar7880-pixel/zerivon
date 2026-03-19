@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ZERIVON X — Crypto Portfolio Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #04050f;
+  --navy: #080c1e;
+  --card: #0d1128;
+  --card2: #111630;
+  --border: rgba(108,127,255,0.15);
+  --purple: #6c7fff;
+  --purple-dim: rgba(108,127,255,0.12);
+  --green: #00e5a0;
+  --green-dim: rgba(0,229,160,0.1);
+  --red: #ff5c7a;
+  --red-dim: rgba(255,92,122,0.1);
+  --blue: #38bdf8;
+  --blue-dim: rgba(56,189,248,0.1);
+  --text: #e8eaf6;
+  --muted: #5a6080;
+  --muted2: #8891b5;
+  --font: 'Syne', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow-x: hidden;
+}
+
+/* ── GRID BACKGROUND ── */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(108,127,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108,127,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── PAGE WRAPPER ── */
+.page {
+  position:relative;
+  z-index:1;
+  min-height:100vh;
+  max-width:1100px;
+  margin:0 auto;
+  padding:60px 32px 80px;
+  border-bottom: 1px solid rgba(108,127,255,0.08);
+}
+
+.page-label {
+  font-family: var(--mono);
+  font-size:11px;
+  color: var(--purple);
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  margin-bottom:40px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.page-label::before {
+  content:'';
+  display:inline-block;
+  width:28px; height:1px;
+  background: var(--purple);
+}
+
+/* ── TYPOGRAPHY ── */
+h1 { font-size:clamp(2rem,5vw,3.2rem); font-weight:800; line-height:1.1; }
+h2 { font-size:clamp(1.3rem,3vw,1.8rem); font-weight:700; }
+h3 { font-size:1.05rem; font-weight:600; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+}
+.card2 {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius:12px;
+  padding:18px 20px;
+}
+
+/* ── BADGE ── */
+.badge {
+  font-family: var(--mono);
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.1em;
+  padding:3px 9px;
+  border-radius:20px;
+  text-transform:uppercase;
+}
+.badge-green { background:var(--green-dim); color:var(--green); border:1px solid rgba(0,229,160,0.2); }
+.badge-red   { background:var(--red-dim);   color:var(--red);   border:1px solid rgba(255,92,122,0.2); }
+.badge-blue  { background:var(--blue-dim);  color:var(--blue);  border:1px solid rgba(56,189,248,0.2); }
+.badge-purple{ background:var(--purple-dim);color:var(--purple);border:1px solid rgba(108,127,255,0.25); }
+
+/* ── BUTTONS ── */
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:11px 22px; border-radius:10px; border:none; cursor:pointer;
+  font-family:var(--font); font-size:14px; font-weight:600;
+  transition: all .2s;
+}
+.btn-primary { background:var(--purple); color:#fff; }
+.btn-primary:hover { background:#7d8fff; transform:translateY(-1px); }
+.btn-outline { background:transparent; color:var(--purple); border:1px solid var(--purple); }
+.btn-outline:hover { background:var(--purple-dim); }
+.btn-danger  { background:transparent; color:var(--red); border:1px solid var(--red); }
+.btn-ghost   { background:rgba(255,255,255,0.04); color:var(--muted2); border:1px solid rgba(255,255,255,0.07); }
+.btn-sm { padding:7px 14px; font-size:12px; border-radius:8px; }
+
+/* ── INPUTS ── */
+.input {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(108,127,255,0.18);
+  border-radius:10px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size:13px;
+  padding:11px 14px;
+  width:100%;
+  outline:none;
+  transition: border-color .2s;
+}
+.input:focus { border-color: var(--purple); }
+.input::placeholder { color: var(--muted); }
+label { font-size:12px; color:var(--muted2); font-family:var(--mono); letter-spacing:.05em; display:block; margin-bottom:6px; }
+
+/* ── LIVE DOT ── */
+.live-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--green);
+  box-shadow: 0 0 0 0 rgba(0,229,160,0.5);
+  animation: pulse-dot 1.5s infinite;
+  flex-shrink:0;
+}
+@keyframes pulse-dot {
+  0%   { box-shadow: 0 0 0 0 rgba(0,229,160,0.5); }
+  70%  { box-shadow: 0 0 0 7px rgba(0,229,160,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,229,160,0); }
+}
+
+/* ── DIVIDER ── */
+.divider { height:1px; background:var(--border); margin:20px 0; }
+
+/* ── PILL ── */
+.pill-in  { background:var(--green-dim); color:var(--green); font-family:var(--mono); font-size:11px; padding:2px 8px; border-radius:20px; font-weight:600; }
+.pill-out { background:var(--red-dim);   color:var(--red);   font-family:var(--mono); font-size:11px; padding:2px 8px; border-radius:20px; font-weight:600; }
+
+/* ── GRIDS ── */
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+@media(max-width:700px) { .grid-3,.grid-2 { grid-template-columns:1fr; } }
+
+/* ── LOGO ── */
+.logo-text {
+  font-family:var(--font);
+  font-size:1.5rem;
+  font-weight:800;
+  letter-spacing:.05em;
+}
+.logo-text span { color:var(--purple); }
+
+/*===========================================
+  PAGE 1 — LOGIN
+===========================================*/
+#p1 {
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; min-height:100vh;
+}
+.login-glow {
+  position:absolute;
+  width:500px; height:500px; border-radius:50%;
+  background: radial-gradient(circle, rgba(108,127,255,0.12) 0%, transparent 70%);
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.logo-mark {
+  width:72px; height:72px;
+  background: linear-gradient(135deg, var(--purple), #4f5ee8);
+  border-radius:20px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.6rem; font-weight:800; color:#fff;
+  margin:0 auto 20px;
+  box-shadow: 0 0 40px rgba(108,127,255,0.3);
+}
+.tagline {
+  font-family: var(--mono);
+  font-size:13px; color:var(--muted2);
+  letter-spacing:.12em; text-transform:uppercase;
+  margin-top:10px; margin-bottom:48px;
+}
+.google-btn {
+  display:inline-flex; align-items:center; gap:14px;
+  background:#fff; color:#1a1a2e;
+  padding:14px 32px; border-radius:12px;
+  font-family:var(--font); font-size:15px; font-weight:700;
+  cursor:pointer; border:none;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  transition: transform .2s, box-shadow .2s;
+}
+.google-btn:hover { transform:translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+.google-icon { width:22px; height:22px; }
+.login-footer {
+  margin-top:40px; font-size:11px; color:var(--muted);
+  font-family:var(--mono);
+}
+
+/*===========================================
+  PAGE 2 — DASHBOARD
+===========================================*/
+.dash-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; flex-wrap:wrap; gap:12px; }
+.stat-card { position:relative; overflow:hidden; }
+.stat-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+}
+.stat-green::after { background: var(--green); }
+.stat-blue::after  { background: var(--blue); }
+.stat-red::after   { background: var(--red); }
+.stat-value { font-family:var(--mono); font-size:1.7rem; font-weight:700; margin:8px 0 4px; }
+.stat-label { font-size:12px; color:var(--muted2); font-family:var(--mono); letter-spacing:.05em; }
+.stat-change { font-family:var(--mono); font-size:11px; margin-top:6px; }
+
+.portfolio-row {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 0;
+  border-bottom: 1px solid rgba(108,127,255,0.07);
+}
+.portfolio-row:last-child { border-bottom:none; }
+.coin-icon {
+  width:36px; height:36px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:700; flex-shrink:0;
+  font-family:var(--mono);
+}
+.coin-name { font-weight:600; font-size:14px; }
+.coin-pct  { font-family:var(--mono); font-size:11px; color:var(--muted2); }
+.progress-bar { flex:1; height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:3px; transition: width .6s ease; }
+.coin-val { font-family:var(--mono); font-size:13px; font-weight:600; text-align:right; min-width:80px; }
+
+/* CHART */
+.chart-wrap { margin-top:24px; }
+.chart-title { font-size:13px; color:var(--muted2); font-family:var(--mono); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.chart-svg { width:100%; height:160px; }
+.chart-grid-line { stroke:rgba(108,127,255,0.08); stroke-width:1; }
+.chart-area { fill:url(#chartGrad); opacity:.6; }
+.chart-line { fill:none; stroke:var(--purple); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; }
+.chart-dot { fill:var(--purple); stroke:#0d1128; stroke-width:2; r:5; }
+.chart-cursor { stroke:var(--purple); stroke-width:1.5; stroke-dasharray:4,3; opacity:.7; }
+.chart-labels { display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:8px; }
+
+/*===========================================
+  PAGE 3 — WALLETS
+===========================================*/
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:600px) { .form-grid { grid-template-columns:1fr; } }
+.field-group { display:flex; flex-direction:column; gap:6px; }
+.optional-tag { font-family:var(--mono); font-size:10px; color:var(--muted); margin-left:6px; }
+.required-tag { font-family:var(--mono); font-size:10px; color:var(--red); margin-left:4px; }
+
+.wallet-card {
+  display:flex; align-items:center; gap:14px;
+  background:var(--card2); border:1px solid var(--border);
+  border-radius:12px; padding:16px 20px;
+  margin-bottom:12px;
+}
+.wallet-avatar {
+  width:40px; height:40px; border-radius:10px;
+  background: var(--purple-dim); border:1px solid rgba(108,127,255,0.25);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:11px; color:var(--purple); font-weight:700; flex-shrink:0;
+}
+.wallet-info { flex:1; min-width:0; }
+.wallet-name { font-weight:600; font-size:14px; }
+.wallet-addr { font-family:var(--mono); font-size:11px; color:var(--muted2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:260px; margin-top:3px; }
+.wallet-actions { display:flex; gap:8px; flex-shrink:0; }
+.perm-badge { font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.1em; color:var(--purple); background:var(--purple-dim); border:1px solid rgba(108,127,255,0.2); padding:3px 8px; border-radius:20px; text-transform:uppercase; }
+
+/*===========================================
+  PAGE 4 — TRANSACTIONS
+===========================================*/
+.alert-bar {
+  display:flex; align-items:center; gap:12px;
+  background: rgba(0,229,160,0.07);
+  border:1px solid rgba(0,229,160,0.2);
+  border-radius:10px; padding:12px 18px;
+  margin-bottom:24px;
+  font-family:var(--mono); font-size:12px; color:var(--green);
+}
+.filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.filter-btn {
+  font-family:var(--mono); font-size:11px; letter-spacing:.05em;
+  padding:6px 14px; border-radius:20px; border:1px solid var(--border);
+  background:transparent; color:var(--muted2); cursor:pointer; transition:.2s;
+}
+.filter-btn.active { background:var(--purple-dim); border-color:var(--purple); color:var(--purple); }
+
+.tx-table { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px; }
+.tx-table thead tr { border-bottom: 1px solid var(--border); }
+.tx-table th { padding:10px 12px; text-align:left; color:var(--muted); font-weight:500; letter-spacing:.05em; font-size:10px; text-transform:uppercase; }
+.tx-table td { padding:13px 12px; border-bottom:1px solid rgba(108,127,255,0.05); }
+.tx-table tr:last-child td { border-bottom:none; }
+.tx-table tr:hover td { background:rgba(108,127,255,0.03); }
+.hash { color:var(--purple); }
+.status-confirmed { color:var(--green); font-size:10px; }
+.status-pending   { color:#f59e0b; font-size:10px; }
+
+/*===========================================
+  PAGE 5 — ALERTS
+===========================================*/
+.alert-form { display:grid; grid-template-columns:2fr 1.2fr 1.4fr auto; gap:12px; align-items:end; margin-bottom:28px; }
+@media(max-width:700px) { .alert-form { grid-template-columns:1fr 1fr; } }
+.select {
+  background:rgba(255,255,255,0.04); border:1px solid rgba(108,127,255,0.18);
+  border-radius:10px; color:var(--text); font-family:var(--mono); font-size:13px;
+  padding:11px 14px; width:100%; outline:none; cursor:pointer;
+  appearance:none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238891b5' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center;
+  padding-right:34px;
+}
+.alert-row {
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--card2); border:1px solid var(--border);
+  border-radius:12px; padding:15px 20px; margin-bottom:10px;
+  gap:12px; flex-wrap:wrap;
+}
+.alert-coin { font-weight:700; font-size:15px; }
+.alert-cond { font-family:var(--mono); font-size:11px; color:var(--muted2); margin-top:2px; }
+.alert-price { font-family:var(--mono); font-size:14px; font-weight:600; }
+.alert-timer { font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:2px; }
+
+/*===========================================
+  PAGE 6 — WATCH
+===========================================*/
+.search-bar-wrap { position:relative; margin-bottom:24px; }
+.search-bar-wrap input { padding-left:44px; font-size:14px; }
+.search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); }
+.suggestions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; }
+.suggestion-chip {
+  display:flex; align-items:center; gap:7px;
+  background:var(--card2); border:1px solid var(--border);
+  border-radius:20px; padding:6px 14px;
+  font-family:var(--mono); font-size:11px; color:var(--muted2); cursor:pointer;
+  transition:.2s;
+}
+.suggestion-chip:hover { border-color:var(--purple); color:var(--purple); }
+.suggestion-chip .chip-avatar { width:20px; height:20px; border-radius:50%; background:var(--purple-dim); display:flex; align-items:center; justify-content:center; font-size:9px; }
+
+.watch-card { border:1px solid rgba(108,127,255,0.25); }
+.watch-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+.watch-name-row { display:flex; align-items:center; gap:10px; }
+.verified-badge { font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.1em; color:#fff; background:var(--purple); padding:3px 8px; border-radius:20px; text-transform:uppercase; }
+.watch-total { font-family:var(--mono); font-size:2rem; font-weight:700; color:var(--green); }
+.watch-total-label { font-family:var(--mono); font-size:11px; color:var(--muted2); margin-bottom:4px; }
+.token-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin:20px 0; }
+.token-chip { background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:10px; padding:12px; }
+.token-name { font-family:var(--mono); font-size:11px; color:var(--muted2); }
+.token-val  { font-family:var(--mono); font-size:13px; font-weight:700; margin-top:4px; }
+.watch-actions { display:flex; gap:10px; flex-wrap:wrap; }
+
+/*===========================================
+  PAGE 7 — SETTINGS
+===========================================*/
+.settings-section { margin-bottom:32px; }
+.settings-section h3 { margin-bottom:16px; font-size:13px; color:var(--muted2); font-family:var(--mono); letter-spacing:.1em; text-transform:uppercase; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid rgba(108,127,255,0.06); gap:12px; flex-wrap:wrap; }
+.setting-row:last-child { border-bottom:none; }
+.setting-label { font-size:14px; font-weight:500; }
+.setting-sub   { font-family:var(--mono); font-size:11px; color:var(--muted2); margin-top:2px; }
+.toggle {
+  width:44px; height:24px; border-radius:12px; border:none; cursor:pointer;
+  position:relative; transition:.25s; flex-shrink:0;
+}
+.toggle.on  { background: linear-gradient(90deg, var(--purple), var(--green)); }
+.toggle.off { background: rgba(255,255,255,0.1); }
+.toggle::after {
+  content:''; position:absolute; top:3px; width:18px; height:18px;
+  border-radius:50%; background:#fff; transition:.25s;
+}
+.toggle.on::after  { left:23px; }
+.toggle.off::after { left:3px; }
+.danger-zone { border:1px solid rgba(255,92,122,0.2); border-radius:12px; padding:20px; margin-top:8px; }
+.danger-zone h3 { color:var(--red); }
+
+.rename-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.rename-row input { flex:1; }
+.rename-label { width:120px; font-family:var(--mono); font-size:12px; color:var(--muted2); flex-shrink:0; }
+
+/*===========================================
+  PAGE 8 — PRICING
+===========================================*/
+.pricing-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+@media(max-width:700px) { .pricing-grid { grid-template-columns:1fr; } }
+.plan-card { border:1px solid var(--border); border-radius:18px; padding:28px 24px; position:relative; display:flex; flex-direction:column; }
+.plan-card.featured { border-color:var(--purple); background:linear-gradient(160deg, rgba(108,127,255,0.07) 0%, var(--card) 100%); }
+.plan-card.featured::before { content:'MOST POPULAR'; position:absolute; top:-12px; left:50%; transform:translateX(-50%); font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.15em; background:var(--purple); color:#fff; padding:4px 14px; border-radius:20px; }
+.plan-name { font-size:1.1rem; font-weight:700; margin-bottom:4px; }
+.plan-price { font-family:var(--mono); font-size:2.5rem; font-weight:700; line-height:1; margin:16px 0 4px; }
+.plan-per   { font-family:var(--mono); font-size:11px; color:var(--muted2); }
+.plan-yr    { font-family:var(--mono); font-size:11px; color:var(--green); margin-top:4px; }
+.plan-divider { height:1px; background:var(--border); margin:20px 0; }
+.plan-feature { display:flex; align-items:flex-start; gap:10px; margin-bottom:12px; font-size:13px; }
+.plan-feature-icon { color:var(--green); font-size:14px; flex-shrink:0; margin-top:1px; }
+.plan-highlight { color:var(--purple); font-weight:700; }
+.plan-btn { margin-top:auto; padding-top:20px; }
+.trial-note { font-family:var(--mono); font-size:10px; color:var(--muted2); text-align:center; margin-top:10px; }
+.save-tag { background:var(--green-dim); color:var(--green); font-family:var(--mono); font-size:10px; padding:2px 8px; border-radius:20px; font-weight:600; margin-left:8px; }
+</style>
+</head>
+<body>
+
+<!-- ████████████████████████████████████████
+     PAGE 1 — LOGIN
+     ████████████████████████████████████████ -->
+<section class="page" id="p1">
+  <div class="page-label">Page 1 — Login</div>
+  <div class="login-glow"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="logo-mark">ZX</div>
+    <h1 class="logo-text">ZERIVON <span>X</span></h1>
+    <p class="tagline">Track Smarter. Trade Wiser. Live Freer.</p>
+    <button class="google-btn">
+      <svg class="google-icon" viewBox="0 0 24 24">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Continue with Google
+    </button>
+    <p class="login-footer">By continuing, you agree to ZERIVON X Terms & Privacy Policy</p>
+  </div>
+</section>
+
+<!-- ████████████████████████████████████████
+     PAGE 2 — DASHBOARD
+     ████████████████████████████████████████ -->
+<section class="page" id="p2">
+  <div class="page-label">Page 2 — Dashboard</div>
+  <div class="dash-header">
+    <div>
+      <h2>Portfolio Overview</h2>
+      <p style="font-family:var(--mono);font-size:12px;color:var(--muted2);margin-top:4px;">Last updated: just now</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="live-dot"></div>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--green);">LIVE</span>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="grid-3" style="margin-bottom:24px;">
+    <div class="card stat-card stat-green">
+      <div class="stat-label">Total Fund (All Time)</div>
+      <div class="stat-value" style="color:var(--green);">$284,751.42</div>
+      <div class="stat-change" style="color:var(--green);">▲ +12.4% &nbsp;+$31,420</div>
+    </div>
+    <div class="card stat-card stat-blue">
+      <div class="stat-label">Deposited Today</div>
+      <div class="stat-value" style="color:var(--blue);">$8,500.00</div>
+      <div class="stat-change" style="color:var(--muted2);">3 transactions</div>
+    </div>
+    <div class="card stat-card stat-red">
+      <div class="stat-label">Withdrawn Today</div>
+      <div class="stat-value" style="color:var(--red);">$2,125.50</div>
+      <div class="stat-change" style="color:var(--muted2);">1 transaction</div>
+    </div>
+  </div>
+
+  <!-- Portfolio Breakdown + Chart -->
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="margin-bottom:4px;">Portfolio Breakdown</h3>
+      <p style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:16px;">By asset allocation</p>
+
+      <div class="portfolio-row">
+        <div class="coin-icon" style="background:rgba(247,147,26,0.12);color:#f7931a;">BTC</div>
+        <div style="flex:1;">
+          <div class="coin-name">Bitcoin</div>
+          <div class="coin-pct">42.3%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:42.3%;background:linear-gradient(90deg,#f7931a,#f7931a88);"></div></div>
+        <div class="coin-val" style="color:#f7931a;">$120,501</div>
+      </div>
+      <div class="portfolio-row">
+        <div class="coin-icon" style="background:rgba(98,126,234,0.12);color:#627eea;">ETH</div>
+        <div style="flex:1;">
+          <div class="coin-name">Ethereum</div>
+          <div class="coin-pct">28.1%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:28.1%;background:linear-gradient(90deg,#627eea,#627eea88);"></div></div>
+        <div class="coin-val" style="color:#627eea;">$79,963</div>
+      </div>
+      <div class="portfolio-row">
+        <div class="coin-icon" style="background:rgba(240,185,11,0.12);color:#f0b90b;">BNB</div>
+        <div style="flex:1;">
+          <div class="coin-name">BNB Chain</div>
+          <div class="coin-pct">14.8%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:14.8%;background:linear-gradient(90deg,#f0b90b,#f0b90b88);"></div></div>
+        <div class="coin-val" style="color:#f0b90b;">$42,143</div>
+      </div>
+      <div class="portfolio-row">
+        <div class="coin-icon" style="background:rgba(153,69,255,0.12);color:#9945ff;">SOL</div>
+        <div style="flex:1;">
+          <div class="coin-name">Solana</div>
+          <div class="coin-pct">10.5%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:10.5%;background:linear-gradient(90deg,#9945ff,#9945ff88);"></div></div>
+        <div class="coin-val" style="color:#9945ff;">$29,899</div>
+      </div>
+      <div class="portfolio-row">
+        <div class="coin-icon" style="background:rgba(108,127,255,0.12);color:var(--purple);">+4</div>
+        <div style="flex:1;">
+          <div class="coin-name">Others</div>
+          <div class="coin-pct">4.3%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:4.3%;background:linear-gradient(90deg,var(--purple),#6c7fff88);"></div></div>
+        <div class="coin-val" style="color:var(--muted2);">$12,245</div>
+      </div>
+    </div>
+
+    <!-- 7-Day Chart -->
+    <div class="card">
+      <div class="chart-title">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polyline points="1,11 4,6 7,8 10,3 13,5" stroke="var(--purple)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>
+        7-Day Performance
+        <span style="margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--green);">▲ +8.7%</span>
+      </div>
+      <svg class="chart-svg" viewBox="0 0 560 160" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6c7fff" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#6c7fff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- grid lines -->
+        <line x1="0" y1="40" x2="560" y2="40" class="chart-grid-line"/>
+        <line x1="0" y1="80" x2="560" y2="80" class="chart-grid-line"/>
+        <line x1="0" y1="120" x2="560" y2="120" class="chart-grid-line"/>
+        <!-- area -->
+        <path d="M0,120 L80,100 L160,110 L240,75 L320,85 L400,55 L480,40 L560,30 L560,160 L0,160Z" class="chart-area"/>
+        <!-- line -->
+        <polyline points="0,120 80,100 160,110 240,75 320,85 400,55 480,40 560,30" class="chart-line"/>
+        <!-- cursor indicator -->
+        <line x1="400" y1="10" x2="400" y2="155" class="chart-cursor"/>
+        <circle cx="400" cy="55" class="chart-dot" r="5"/>
+        <!-- tooltip -->
+        <rect x="310" y="10" width="110" height="36" rx="8" fill="#1a1f42" stroke="rgba(108,127,255,0.3)"/>
+        <text x="365" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#8891b5">MAR 15</text>
+        <text x="365" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6c7fff" font-weight="600">$271,440</text>
+      </svg>
+      <div class="chart-labels">
+        <span>Mar 13</span><span>Mar 14</span><span>Mar 15</span><span>Mar 16</span><span>Mar 17</span><span>Mar 18</span><span>Today</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ████████████████████████████████████████
+     PAGE 3 — WALLETS
+     ████████████████████████████████████████ -->
+<section class="page" id="p3">
+  <div class="page-label">Page 3 — Wallets</div>
+  <h2 style="margin-bottom:6px;">My Wallets</h2>
+  <p style="font-family:var(--mono);font-size:12px;color:var(--muted2);margin-bottom:28px;">Wallets are permanent once added. You can rename or delete them.</p>
+
+  <!-- Add Wallet Form -->
+  <div class="card" style="margin-bottom:32px;">
+    <h3 style="margin-bottom:4px;">Add New Wallet</h3>
+    <p style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:20px;">You can add the same address multiple times with different names.</p>
+    <div style="margin-bottom:14px;">
+      <label>Wallet Name</label>
+      <input class="input" placeholder="e.g. My Main ETH Wallet" style="max-width:360px;"/>
+    </div>
+    <div class="form-grid" style="margin-bottom:14px;">
+      <div class="field-group">
+        <label>EVM Address <span class="required-tag">*required</span></label>
+        <input class="input" placeholder="0x... (ETH/BNB/Polygon/Arbitrum/Base+)"/>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px;">Covers ETH, BNB, Polygon, Arbitrum, Base & more</span>
+      </div>
+      <div class="field-group">
+        <label>BTC Address <span class="required-tag">*required</span></label>
+        <input class="input" placeholder="bc1... or 1... or 3..."/>
+      </div>
+      <div class="field-group">
+        <label>SOL Address <span class="required-tag">*required</span></label>
+        <input class="input" placeholder="Solana public key"/>
+      </div>
+      <div class="field-group">
+        <label>TRON Address <span class="optional-tag">optional</span></label>
+        <input class="input" placeholder="T..."/>
+      </div>
+      <div class="field-group">
+        <label>TON Address <span class="optional-tag">optional</span></label>
+        <input class="input" placeholder="EQ... or UQ..."/>
+      </div>
+      <div class="field-group">
+        <label>CEX API Key <span class="optional-tag">optional</span></label>
+        <input class="input" placeholder="Binance / Bybit / OKX API key"/>
+      </div>
+    </div>
+    <button class="btn btn-primary">+ Add Wallet</button>
+  </div>
+
+  <!-- Saved Wallets -->
+  <h3 style="margin-bottom:14px;font-size:13px;color:var(--muted2);font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;">Saved Wallets</h3>
+
+  <div class="wallet-card">
+    <div class="wallet-avatar">EVM</div>
+    <div class="wallet-info">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+        <span class="wallet-name">My Main ETH Wallet</span>
+        <span class="perm-badge">PERMANENT</span>
+      </div>
+      <div class="wallet-addr">0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px;">EVM • BTC • SOL • TRON</div>
+    </div>
+    <div class="wallet-actions">
+      <button class="btn btn-ghost btn-sm">✏ Rename</button>
+      <button class="btn btn-danger btn-sm">Delete</button>
+    </div>
+  </div>
+
+  <div class="wallet-card">
+    <div class="wallet-avatar">CEX</div>
+    <div class="wallet-info">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+        <span class="wallet-name">Binance Trading Account</span>
+        <span class="perm-badge">PERMANENT</span>
+      </div>
+      <div class="wallet-addr">API Key: ••••••••••••••••••••••••••••••••••••••••••••8F2A</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px;">Binance CEX API</div>
+    </div>
+    <div class="wallet-actions">
+      <button class="btn btn-ghost btn-sm">✏ Rename</button>
+      <button class="btn btn-danger btn-sm">Delete</button>
+    </div>
+  </div>
+</section>
+
+<!-- ████████████████████████████████████████
+     PAGE 4 — TRANSACTIONS
+     ████████████████████████████████████████ -->
+<section class="page" id="p4">
+  <div class="page-label">Page 4 — Transactions</div>
+  <h2 style="margin-bottom:24px;">Transactions</h2>
+
+  <!-- Live Alert Bar -->
+  <div class="alert-bar">
+    <div class="live-dot"></div>
+    <span>Live monitoring active — new transaction detected: <strong>+0.42 ETH</strong> on My Main ETH Wallet &nbsp;·&nbsp; 2 seconds ago</span>
+  </div>
+
+  <!-- Filters -->
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+    <div class="filter-row" style="margin-bottom:0;">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Received</button>
+      <button class="filter-btn">Sent</button>
+    </div>
+    <select class="select" style="width:200px;">
+      <option>All Wallets</option>
+      <option>My Main ETH Wallet</option>
+      <option>Binance Trading Account</option>
+    </select>
+  </div>
+
+  <!-- Table -->
+  <div class="card" style="overflow-x:auto;">
+    <table class="tx-table">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Hash</th>
+          <th>Wallet</th>
+          <th>Amount</th>
+          <th>USD Value</th>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill-in">IN</span></td>
+          <td class="hash">0x3fC9…7FAD</td>
+          <td style="color:var(--muted2);">My Main ETH</td>
+          <td style="color:var(--green);">+0.42 ETH</td>
+          <td style="color:var(--green);">+$1,423.80</td>
+          <td>Mar 19, 14:32</td>
+          <td class="status-confirmed">● Confirmed</td>
+        </tr>
+        <tr>
+          <td><span class="pill-out">OUT</span></td>
+          <td class="hash">0xA4B1…3C2E</td>
+          <td style="color:var(--muted2);">My Main ETH</td>
+          <td style="color:var(--red);">−0.625 ETH</td>
+          <td style="color:var(--red);">−$2,125.50</td>
+          <td>Mar 19, 11:05</td>
+          <td class="status-confirmed">● Confirmed</td>
+        </tr>
+        <tr>
+          <td><span class="pill-in">IN</span></td>
+          <td class="hash">3J98t1…6yf5</td>
+          <td style="color:var(--muted2);">My Main ETH</td>
+          <td style="color:var(--green);">+0.0841 BTC</td>
+          <td style="color:var(--green);">+$7,080.00</td>
+          <td>Mar 18, 09:44</td>
+          <td class="status-confirmed">● Confirmed</td>
+        </tr>
+        <tr>
+          <td><span class="pill-in">IN</span></td>
+          <td class="hash">5eyKu…wER5</td>
+          <td style="color:var(--muted2);">Binance CEX</td>
+          <td style="color:var(--green);">+120 SOL</td>
+          <td style="color:var(--green);">+$18,540.00</td>
+          <td>Mar 17, 22:11</td>
+          <td class="status-confirmed">● Confirmed</td>
+        </tr>
+        <tr>
+          <td><span class="pill-out">OUT</span></td>
+          <td class="hash">0xF5E2…91AA</td>
+          <td style="color:var(--muted2);">My Main ETH</td>
+          <td style="color:var(--red);">−500 USDT</td>
+          <td style="color:var(--red);">−$500.00</td>
+          <td>Mar 17, 15:33</td>
+          <td class="status-pending">◌ Pending</td>
+        </tr>
+        <tr>
+          <td><span class="pill-in">IN</span></td>
+          <td class="hash">0x8C3D…BB4F</td>
+          <td style="color:var(--muted2);">My Main ETH</td>
+          <td style="color:var(--green);">+2,400 USDC</td>
+          <td style="color:var(--green);">+$2,400.00</td>
+          <td>Mar 16, 08:20</td>
+          <td class="status-confirmed">● Confirmed</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ████████████████████████████████████████
+     PAGE 5 — ALERTS
+     ████████████████████████████████████████ -->
+<section class="page" id="p5">
+  <div class="page-label">Page 5 — Alerts</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
+    <h2>Price Alerts</h2>
+    <span class="badge badge-green">UNLIMITED on ALL Plans</span>
+  </div>
+  <p style="font-family:var(--mono);font-size:12px;color:var(--muted2);margin-bottom:28px;">Alerts fire within <strong style="color:var(--green);">1 second</strong> of price movement. 500+ coins supported.</p>
+
+  <!-- Create Alert Form -->
+  <div class="card" style="margin-bottom:28px;">
+    <h3 style="margin-bottom:16px;">Create New Alert</h3>
+    <div class="alert-form">
+      <div class="field-group">
+        <label>Coin (500+ available)</label>
+        <select class="select">
+          <option>BTC — Bitcoin</option>
+          <option>ETH — Ethereum</option>
+          <option>SOL — Solana</option>
+          <option>BNB — BNB Chain</option>
+          <option>XRP — Ripple</option>
+          <option>DOGE — Dogecoin</option>
+          <option>AVAX — Avalanche</option>
+          <option>LINK — Chainlink</option>
+          <option>MATIC — Polygon</option>
+          <option>DOT — Polkadot</option>
+          <option>SHIB — Shiba Inu</option>
+          <option>UNI — Uniswap</option>
+          <option>ATOM — Cosmos</option>
+          <option>+ 500 more coins...</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Condition</label>
+        <select class="select">
+          <option>Above ▲</option>
+          <option>Below ▼</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Target Price (USD)</label>
+        <input class="input" placeholder="e.g. 95000"/>
+      </div>
+      <div class="field-group">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" style="white-space:nowrap;">+ Set Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Alerts -->
+  <h3 style="font-size:13px;color:var(--muted2);font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;">Active Alerts (5)</h3>
+
+  <div class="alert-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="coin-icon" style="background:rgba(247,147,26,0.12);color:#f7931a;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;">BTC</div>
+      <div><div class="alert-coin">Bitcoin</div><div class="alert-cond">Price rises Above ▲ $100,000</div></div>
+    </div>
+    <div style="text-align:right;"><div class="alert-price" style="color:var(--green);">$100,000</div><div class="alert-timer">Current: $84,231 · −15.8%</div></div>
+    <button class="btn btn-danger btn-sm">Remove</button>
+  </div>
+
+  <div class="alert-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="coin-icon" style="background:rgba(98,126,234,0.12);color:#627eea;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;">ETH</div>
+      <div><div class="alert-coin">Ethereum</div><div class="alert-cond">Price drops Below ▼ $1,800</div></div>
+    </div>
+    <div style="text-align:right;"><div class="alert-price" style="color:var(--red);">$1,800</div><div class="alert-timer">Current: $2,041 · +11.7%</div></div>
+    <button class="btn btn-danger btn-sm">Remove</button>
+  </div>
+
+  <div class="alert-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="coin-icon" style="background:rgba(153,69,255,0.12);color:#9945ff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;">SOL</div>
+      <div><div class="alert-coin">Solana</div><div class="alert-cond">Price rises Above ▲ $200</div></div>
+    </div>
+    <div style="text-align:right;"><div class="alert-price" style="color:var(--green);">$200</div><div class="alert-timer">Current: $154.55 · −22.7%</div></div>
+    <button class="btn btn-danger btn-sm">Remove</button>
+  </div>
+
+  <div class="alert-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="coin-icon" style="background:rgba(0,229,160,0.1);color:var(--green);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;">XRP</div>
+      <div><div class="alert-coin">XRP</div><div class="alert-cond">Price drops Below ▼ $1.00</div></div>
+    </div>
+    <div style="text-align:right;"><div class="alert-price" style="color:var(--red);">$1.00</div><div class="alert-timer">Current: $2.28 · +128%</div></div>
+    <button class="btn btn-danger btn-sm">Remove</button>
+  </div>
+
+  <div class="alert-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="coin-icon" style="background:rgba(240,185,11,0.12);color:#f0b90b;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;">DOGE</div>
+      <div><div class="alert-coin">Dogecoin</div><div class="alert-cond">Price rises Above ▲ $0.50</div></div>
+    </div>
+    <div style="text-align:right;"><div class="alert-price" style="color:var(--green);">$0.50</div><div class="alert-timer">Current: $0.174 · −65.2%</div></div>
+    <button class="btn btn-danger btn-sm">Remove</button>
+  </div>
+</section>
+
+<!-- ████████████████████████████████████████
+     PAGE 6 — WATCH
+     ████████████████████████████████████████ -->
+<section class="page" id="p6">
+  <div class="page-label">Page 6 — Watch</div>
+  <h2 style="margin-bottom:6px;">Watch Wallets</h2>
+  <p style="font-family:var(--mono);font-size:12px;color:var(--muted2);margin-bottom:24px;">Track any public blockchain address without connecting it.</p>
+
+  <!-- Search Bar -->
+  <div style="display:grid;grid-template-columns:1fr 200px auto;gap:12px;margin-bottom:16px;align-items:end;">
+    <div class="field-group">
+      <label>Public Address</label>
+      <div class="search-bar-wrap" style="margin-bottom:0;">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="input" placeholder="0x... / bc1... / any public address" style="padding-left:44px;"/>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Label</label>
+      <input class="input" placeholder='e.g. "Vitalik"'/>
+    </div>
+    <div class="field-group">
+      <label>&nbsp;</label>
+      <button class="btn btn-primary">Watch</button>
+    </div>
+  </div>
+
+  <!-- Popular Suggestions -->
+  <p style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:10px;">Popular:</p>
+  <div class="suggestions">
+    <div class="suggestion-chip"><div class="chip-avatar">🇺🇸</div>Trump</div>
+    <div class="suggestion-chip"><div class="chip-avatar">𝕏</div>Elon Musk</div>
+    <div class="suggestion-chip"><div class="chip-avatar">Ξ</div>Vitalik Buterin</div>
+    <div class="suggestion-chip"><div class="chip-avatar">🔶</div>Binance Hot Wallet</div>
+    <div class="suggestion-chip"><div class="chip-avatar">🐋</div>Whale Alert #1</div>
+  </div>
+
+  <!-- Trump Wallet Card -->
+  <div class="card watch-card">
+    <div class="watch-header">
+      <div>
+        <div class="watch-name-row">
+          <h2>Trump Wallet</h2>
+          <span class="verified-badge">VERIFIED</span>
+          <div style="display:flex;align-items:center;gap:6px;margin-left:4px;">
+            <div class="live-dot"></div>
+            <span style="font-family:var(--mono);font-size:10px;color:var(--green);">LIVE</span>
+          </div>
+        </div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-top:6px;">0x94845333028B1204Fbe14E1278Fd4Adde46B22c</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="watch-total-label">Total Portfolio Value</div>
+        <div class="watch-total">$47,200,000</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <p style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:12px;">TOKEN HOLDINGS</p>
+    <div class="token-grid">
+      <div class="token-chip">
+        <div class="token-name">TRUMP</div>
+        <div class="token-val" style="color:#f7931a;">$28.4M</div>
+      </div>
+      <div class="token-chip">
+        <div class="token-name">ETH</div>
+        <div class="token-val" style="color:#627eea;">$9.2M</div>
+      </div>
+      <div class="token-chip">
+        <div class="token-name">USDC</div>
+        <div class="token-val" style="color:var(--blue);">$6.1M</div>
+      </div>
+      <div class="token-chip">
+        <div class="token-name">WBTC</div>
+        <div class="token-val" style="color:#f0b90b;">$2.8M</div>
+      </div>
+      <div class="token-chip">
+        <div class="token-name">Others</div>
+        <div class="token-val" style="color:var(--muted2);">$0.7M</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <p style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:12px;">RECENT TRANSACTIONS</p>
+    <table class="tx-table" style="margin-bottom:20px;">
+      <thead><tr><th>Type</th><th>Token</th><th>Amount</th><th>USD</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill-in">IN</span></td><td>TRUMP</td><td style="color:var(--green);">+50,000</td><td style="color:var(--green);">+$284,500</td><td>2h ago</td></tr>
+        <tr><td><span class="pill-out">OUT</span></td><td>USDC</td><td style="color:var(--red);">−1,000,000</td><td style="color:var(--red);">−$1,000,000</td><td>5h ago</td></tr>
+        <tr><td><span class="pill-in">IN</span></td><td>ETH</td><td style="color:var(--green);">+200</td><td style="color:var(--green);">+$408,200</td><td>1d ago</td></tr>
+      </tbody>
+    </table>
+
+    <div class="watch-actions">
+      <button class="btn btn-outline">🔔 Set Alert</button>
+      <button class="btn btn-danger btn-sm">Unwatch</button>
+    </div>
+  </div>
+</section>
+
+<!-- ████████████████████████████████████████
+     PAGE 7 — SETTINGS
+     ████████████████████████████████████████ -->
+<section class="page" id="p7">
+  <div class="page-label">Page 7 — Settings</div>
+  <h2 style="margin-bottom:32px;">Settings</h2>
+
+  <!-- Account -->
+  <div class="settings-section">
+    <h3>Account</h3>
+    <div class="card">
+      <div class="setting-row">
+        <div><div class="setting-label">Display Name</div><div class="setting-sub">Shown across your dashboard</div></div>
+        <input class="input" value="Shahzad" style="max-width:220px;"/>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Current Plan</div><div class="setting-sub">Manage billing and features</div></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge badge-purple">PRO</span>
+          <button class="btn btn-outline btn-sm">Upgrade</button>
+        </div>
+      </div>
+      <div class="setting-row" style="border-bottom:none;">
+        <div><div class="setting-label">Email</div><div class="setting-sub">shahzad@gmail.com</div></div>
+        <span class="badge badge-green">Verified</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Wallets -->
+  <div class="settings-section">
+    <h3>Rename Wallets</h3>
+    <div class="card">
+      <div class="rename-row">
+        <span class="rename-label">Wallet 1</span>
+        <input class="input" value="My Main ETH Wallet"/>
+        <button class="btn btn-outline btn-sm">Save</button>
+      </div>
+      <div class="rename-row">
+        <span class="rename-label">Wallet 2</span>
+        <input class="input" value="Binance Trading Account"/>
+        <button class="btn btn-outline btn-sm">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences -->
+  <div class="settings-section">
+    <h3>Preferences</h3>
+    <div class="card">
+      <div class="setting-row">
+        <div><div class="setting-label">Dark Theme</div><div class="setting-sub">Deep navy dark interface</div></div>
+        <button class="toggle on"></button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Show USD Values</div><div class="setting-sub">Display fiat equivalent for all assets</div></div>
+        <button class="toggle on"></button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Live Alerts</div><div class="setting-sub">Push notifications within 1 second</div></div>
+        <button class="toggle on"></button>
+      </div>
+      <div class="setting-row" style="border-bottom:none;">
+        <div><div class="setting-label">Email Notifications</div><div class="setting-sub">Daily portfolio digest to your inbox</div></div>
+        <button class="toggle off"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Danger Zone -->
+  <div class="settings-section">
+    <h3>Danger Zone</h3>
+    <div class="danger-zone">
+      <h3 style="margin-bottom:16px;">⚠ Irreversible Actions</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-ghost">Sign Out</button>
+        <button class="btn btn-danger">Delete Account</button>
+      </div>
+      <p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:12px;">Deleting your account is permanent. All wallet data and alerts will be removed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ████████████████████████████████████████
+     PAGE 8 — PRICING
+     ████████████████████████████████████████ -->
+<section class="page" id="p8" style="border-bottom:none;">
+  <div class="page-label">Page 8 — Pricing</div>
+  <div style="text-align:center;margin-bottom:40px;">
+    <h2 style="font-size:2rem;">Simple, Transparent Pricing</h2>
+    <p style="font-family:var(--mono);font-size:13px;color:var(--muted2);margin-top:8px;">All plans include unlimited alerts, 500+ coins, live tracking, and dark/light theme.</p>
+    <p style="font-family:var(--mono);font-size:11px;color:var(--green);margin-top:6px;">The only difference between plans is wallet address limit.</p>
+  </div>
+
+  <div class="pricing-grid">
+    <!-- FREE -->
+    <div class="plan-card">
+      <div class="plan-name">FREE</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted2);">For exploring ZERIVON X</div>
+      <div class="plan-price">$0</div>
+      <div class="plan-per">forever</div>
+      <div class="plan-divider"></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span><span class="plan-highlight">5</span> wallet addresses</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Unlimited price alerts</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>500+ coins supported</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Live transaction tracking</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Watch page</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Dark / Light theme</span></div>
+      <div class="plan-btn">
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;">Get Started Free</button>
+      </div>
+    </div>
+
+    <!-- PRO -->
+    <div class="plan-card featured">
+      <div class="plan-name" style="color:var(--purple);">PRO</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted2);">For active traders</div>
+      <div class="plan-price" style="color:var(--purple);">$5</div>
+      <div class="plan-per">/month &nbsp;<span class="save-tag">or $50/yr · save 17%</span></div>
+      <div class="plan-yr">or $50/year — 2 months free</div>
+      <div class="plan-divider"></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span><span class="plan-highlight">10</span> wallet addresses</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Unlimited price alerts</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>500+ coins supported</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Live transaction tracking</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Watch page</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Dark / Light theme</span></div>
+      <div class="plan-btn">
+        <button class="btn btn-primary" style="width:100%;justify-content:center;">Start Free Trial</button>
+        <div class="trial-note">1 month free · No credit card required</div>
+      </div>
+    </div>
+
+    <!-- UNLIMITED -->
+    <div class="plan-card">
+      <div class="plan-name" style="color:var(--green);">UNLIMITED</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted2);">For power users & funds</div>
+      <div class="plan-price" style="color:var(--green);">$10</div>
+      <div class="plan-per">/month &nbsp;<span class="save-tag">or $80/yr · save 33%</span></div>
+      <div class="plan-yr">or $80/year — 4 months free</div>
+      <div class="plan-divider"></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span><span class="plan-highlight">Unlimited</span> wallet addresses</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Unlimited price alerts</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>500+ coins supported</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Live transaction tracking</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Watch page</span></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✓</span><span>Dark / Light theme</span></div>
+      <div class="plan-btn">
+        <button class="btn btn-outline" style="width:100%;justify-content:center;border-color:var(--green);color:var(--green);">Start Free Trial</button>
+        <div class="trial-note">1 month free · No credit card required</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:40px;">
+    <p style="font-family:var(--mono);font-size:12px;color:var(--muted);">Questions? Contact us at <span style="color:var(--purple);">support@zerivon.io</span></p>
+  </div>
+</section>
+
+</body>
+</html>
